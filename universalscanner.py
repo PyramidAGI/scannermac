@@ -55,13 +55,13 @@ class UniversalScannerApp(tk.Tk):
 
         # Random prompts, like the C# version
         self.random_prompts = [
-            "A futuristic city skyline at sunset",
-            "An enchanted forest with glowing mushrooms and mythical creatures",
-            "A steampunk-inspired mechanical dragon in a Victorian-era workshop",
-            "A tranquil beach with crystal clear water and a lone palm tree",
-            "A portrait of a wise old wizard with a long white beard, holding a crystal ball",
-            "A bustling medieval marketplace with vendors, shoppers, and street performers",
-            "A surreal landscape with floating islands and waterfalls that flow upwards"
+            "A futuristic city skyline at sunset\n",
+            "An enchanted forest with glowing mushrooms and mythical creatures\n",
+            "A steampunk-inspired mechanical dragon in a Victorian-era workshop\n",
+            "A tranquil beach with crystal clear water and a lone palm tree\n",
+            "A portrait of a wise old wizard with a long white beard, holding a crystal ball\n",
+            "A bustling medieval marketplace with vendors, shoppers, and street performers\n",
+            "A surreal landscape with floating islands and waterfalls that flow upwards\n"
         ]
         self.random = random.Random()
 
@@ -639,8 +639,19 @@ class UniversalScannerApp(tk.Tk):
         line_no = index.split(".")[0]
         line_text = self.quantities_text.get(f"{line_no}.0", f"{line_no}.end").rstrip()
         if line_text.strip():
+            # Ensure there is a newline before appending if cursor not at line start
+            # and ensure appended text appears on its own line.
+            # Use end-1c to avoid Text widget's guaranteed trailing newline when reading content
+            current = self.prompt_text.get("1.0", "end-1c")
+            if not current.endswith("\n") and current.strip():
+                self.prompt_text.insert("end", "\n")
+
             self.prompt_text.insert("end", line_text + "\n")
             self.prompt_text.see("end")
+
+            # Persist into current branch prompt if a branch is selected
+            if self.current_branch is not None:
+                self.current_branch.prompt = self.prompt_text.get("1.0", "end-1c")
 
     # -------------------------- General Helpers -------------------------- #
 
